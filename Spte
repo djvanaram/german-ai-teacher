@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>German AI Teacher</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f2f2f2;
+  text-align: center;
+  padding: 20px;
+}
+
+#box {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  max-width: 500px;
+  margin: auto;
+}
+
+input {
+  width: 90%;
+  padding: 10px;
+  margin-top: 10px;
+}
+
+button {
+  padding: 10px 15px;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+#response {
+  margin-top: 20px;
+  white-space: pre-wrap;
+  text-align: left;
+}
+</style>
+
+</head>
+
+<body>
+
+<div id="box">
+<h2>🇩🇪 German AI Teacher</h2>
+
+<input type="text" id="message" placeholder="Écris ou parle ici...">
+
+<button onclick="sendMessage()">Envoyer</button>
+
+<div id="response">Réponse AI apparaîtra ici...</div>
+</div>
+
+<script>
+
+const API_KEY = "AQ.Ab8RN6KB4KwVxmgeify1yucuVT4LLPP0S76gTrwFrxjT-rMHyQ";
+
+async function sendMessage() {
+
+  const userMessage = document.getElementById("message").value;
+
+  if (!userMessage) {
+    alert("Écris quelque chose !");
+    return;
+  }
+
+  document.getElementById("response").innerText = "⏳ Analyse en cours...";
+
+  const prompt = `
+Tu es un professeur d'allemand professionnel.
+
+Règles:
+- Corrige toutes les fautes de l'élève
+- Explique en français simplement
+- Réponds principalement en allemand
+- Pose toujours une nouvelle question pour continuer la conversation
+- Niveau débutant (A1-A2)
+
+Phrase de l'élève:
+${userMessage}
+`;
+
+  try {
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [{ text: prompt }]
+            }
+          ]
+        })
+      }
+    );
+
+    const data = await res.json();
+
+    if (!data.candidates) {
+      document.getElementById("response").innerText =
+        "Erreur API ❌:\n" + JSON.stringify(data, null, 2);
+      return;
+    }
+
+    const reply = data.candidates[0].content.parts[0].text;
+
+    document.getElementById("response").innerText = reply;
+
+  } catch (error) {
+    document.getElementById("response").innerText =
+      "Erreur réseau ❌: " + error.message;
+  }
+}
+
+</script>
+
+</body>
+</html>
