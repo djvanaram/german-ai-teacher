@@ -1,0 +1,2 @@
+# german-ai-teacher
+Sprechen
